@@ -1,0 +1,52 @@
+{ "skeleton": { "images": "/f/Project/P56 Flower vs Zombie/zombies/zombie 4/image/" },
+"bones": [
+	{ "name": "root" }
+],
+"slots": [
+	{ "name": "chan sau", "bone": "root", "attachment": "chan sau" },
+	{ "name": "chan trc", "bone": "root", "attachment": "chan trc" },
+	{ "name": "Layer 1", "bone": "root", "attachment": "Layer 1" },
+	{ "name": "Layer 2", "bone": "root", "attachment": "Layer 2" },
+	{ "name": "Layer 3", "bone": "root", "attachment": "Layer 3" },
+	{ "name": "than", "bone": "root", "attachment": "than" },
+	{ "name": "Layer 4", "bone": "root", "attachment": "Layer 4" },
+	{ "name": "Layer 5", "bone": "root", "attachment": "Layer 5" },
+	{ "name": "Layer 6", "bone": "root", "attachment": "Layer 6" },
+	{ "name": "dau", "bone": "root", "attachment": "dau" }
+],
+"skins": {
+	"default": {
+		"chan sau": {
+			"chan sau": { "x": 246.5, "y": -300.5, "width": 101, "height": 131 }
+		},
+		"chan trc": {
+			"chan trc": { "x": 137.5, "y": -290.5, "width": 101, "height": 151 }
+		},
+		"Layer 1": {
+			"Layer 1": { "x": 305, "y": -158, "width": 100, "height": 120 }
+		},
+		"Layer 2": {
+			"Layer 2": { "x": 328, "y": -225, "width": 78, "height": 94 }
+		},
+		"Layer 3": {
+			"Layer 3": { "x": 328, "y": -282, "width": 98, "height": 82 }
+		},
+		"than": {
+			"than": { "x": 197.5, "y": -192, "width": 235, "height": 268 }
+		},
+		"Layer 4": {
+			"Layer 4": { "x": 122, "y": -123.5, "width": 154, "height": 121 }
+		},
+		"Layer 5": {
+			"Layer 5": { "x": 65, "y": -184, "width": 96, "height": 128 }
+		},
+		"Layer 6": {
+			"Layer 6": { "x": 51.5, "y": -255.5, "width": 111, "height": 105 }
+		},
+		"dau": {
+			"dau": { "x": 247.5, "y": -81, "width": 139, "height": 170 }
+		}
+	}
+},
+"animations": { "animation": {} }
+}

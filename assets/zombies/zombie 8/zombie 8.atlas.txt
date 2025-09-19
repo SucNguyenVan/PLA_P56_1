@@ -1,0 +1,55 @@
+
+zombie 8.png
+size: 456,280
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armL
+  rotate: false
+  xy: 358, 185
+  size: 81, 90
+  orig: 81, 90
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 209, 127
+  size: 147, 148
+  orig: 147, 148
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 2, 59
+  size: 205, 216
+  orig: 205, 216
+  offset: 0, 0
+  index: -1
+hip
+  rotate: false
+  xy: 2, 8
+  size: 82, 49
+  orig: 82, 49
+  offset: 0, 0
+  index: -1
+legLup
+  rotate: false
+  xy: 209, 19
+  size: 87, 106
+  orig: 87, 106
+  offset: 0, 0
+  index: -1
+legRup
+  rotate: false
+  xy: 298, 2
+  size: 74, 123
+  orig: 74, 123
+  offset: 0, 0
+  index: -1
+stick
+  rotate: false
+  xy: 374, 14
+  size: 77, 169
+  orig: 77, 169
+  offset: 0, 0
+  index: -1

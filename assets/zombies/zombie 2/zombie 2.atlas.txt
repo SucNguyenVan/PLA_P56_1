@@ -1,0 +1,55 @@
+
+zombie 2.png
+size: 508,204
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chan 1
+  rotate: false
+  xy: 381, 15
+  size: 59, 100
+  orig: 59, 100
+  offset: 0, 0
+  index: -1
+chan 2
+  rotate: false
+  xy: 444, 104
+  size: 59, 98
+  orig: 59, 98
+  offset: 0, 0
+  index: -1
+dau
+  rotate: false
+  xy: 2, 16
+  size: 207, 186
+  orig: 207, 186
+  offset: 0, 0
+  index: -1
+tay sau
+  rotate: false
+  xy: 442, 2
+  size: 45, 100
+  orig: 45, 100
+  offset: 0, 0
+  index: -1
+tay truoc 1
+  rotate: false
+  xy: 318, 11
+  size: 61, 104
+  orig: 61, 104
+  offset: 0, 0
+  index: -1
+tay truoc 2
+  rotate: false
+  xy: 318, 117
+  size: 124, 85
+  orig: 124, 85
+  offset: 0, 0
+  index: -1
+than
+  rotate: false
+  xy: 211, 24
+  size: 105, 178
+  orig: 105, 178
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,48 @@
+
+zombie 6.png
+size: 492,284
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armLup
+  rotate: false
+  xy: 233, 191
+  size: 122, 91
+  orig: 122, 91
+  offset: 0, 0
+  index: -1
+armRup
+  rotate: false
+  xy: 233, 45
+  size: 98, 144
+  orig: 98, 144
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 357, 130
+  size: 118, 152
+  orig: 118, 152
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 2, 10
+  size: 229, 272
+  orig: 229, 272
+  offset: 0, 0
+  index: -1
+legLup
+  rotate: false
+  xy: 403, 19
+  size: 84, 109
+  orig: 84, 109
+  offset: 0, 0
+  index: -1
+legRup
+  rotate: false
+  xy: 333, 2
+  size: 68, 126
+  orig: 68, 126
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,55 @@
+
+flower14.png
+size: 232,284
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 2, 11
+  size: 94, 148
+  orig: 94, 148
+  offset: 0, 0
+  index: -1
+face1
+  rotate: false
+  xy: 98, 2
+  size: 61, 78
+  orig: 61, 78
+  offset: 0, 0
+  index: -1
+face2
+  rotate: false
+  xy: 98, 82
+  size: 84, 77
+  orig: 84, 77
+  offset: 0, 0
+  index: -1
+face3
+  rotate: false
+  xy: 171, 188
+  size: 56, 91
+  orig: 56, 91
+  offset: 0, 0
+  index: -1
+hat
+  rotate: false
+  xy: 2, 161
+  size: 167, 118
+  orig: 167, 118
+  offset: 0, 0
+  index: -1
+hat2
+  rotate: false
+  xy: 161, 3
+  size: 47, 77
+  orig: 47, 77
+  offset: 0, 0
+  index: -1
+hat3
+  rotate: false
+  xy: 184, 109
+  size: 40, 77
+  orig: 40, 77
+  offset: 0, 0
+  index: -1

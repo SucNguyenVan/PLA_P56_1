@@ -1,0 +1,55 @@
+
+zombie 7.png
+size: 180,724
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armLup
+  rotate: false
+  xy: 96, 2
+  size: 82, 128
+  orig: 82, 128
+  offset: 0, 0
+  index: -1
+armRup
+  rotate: false
+  xy: 2, 76
+  size: 92, 136
+  orig: 92, 136
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 2, 214
+  size: 97, 138
+  orig: 97, 138
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 2, 354
+  size: 173, 174
+  orig: 173, 174
+  offset: 0, 0
+  index: -1
+legLup
+  rotate: false
+  xy: 101, 132
+  size: 55, 109
+  orig: 55, 109
+  offset: 0, 0
+  index: -1
+legRup
+  rotate: false
+  xy: 101, 243
+  size: 56, 109
+  orig: 56, 109
+  offset: 0, 0
+  index: -1
+toc sau
+  rotate: false
+  xy: 2, 530
+  size: 168, 190
+  orig: 168, 190
+  offset: 0, 0
+  index: -1

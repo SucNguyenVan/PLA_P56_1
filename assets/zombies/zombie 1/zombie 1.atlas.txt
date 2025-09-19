@@ -1,0 +1,48 @@
+
+zombie 1.png
+size: 324,300
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chan sau
+  rotate: false
+  xy: 126, 168
+  size: 81, 129
+  orig: 81, 129
+  offset: 0, 0
+  index: -1
+chan truoc
+  rotate: false
+  xy: 88, 28
+  size: 76, 138
+  orig: 76, 138
+  offset: 0, 0
+  index: -1
+dau
+  rotate: false
+  xy: 166, 2
+  size: 149, 160
+  orig: 149, 160
+  offset: 0, 0
+  index: -1
+tay sau
+  rotate: false
+  xy: 2, 31
+  size: 84, 137
+  orig: 84, 137
+  offset: 0, 0
+  index: -1
+tay truoc
+  rotate: false
+  xy: 2, 170
+  size: 122, 127
+  orig: 122, 127
+  offset: 0, 0
+  index: -1
+than
+  rotate: false
+  xy: 209, 164
+  size: 111, 133
+  orig: 111, 133
+  offset: 0, 0
+  index: -1

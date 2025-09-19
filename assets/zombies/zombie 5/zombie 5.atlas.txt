@@ -1,0 +1,62 @@
+
+zombie 5.png
+size: 300,300
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chan sau
+  rotate: false
+  xy: 217, 28
+  size: 71, 129
+  orig: 71, 129
+  offset: 0, 0
+  index: -1
+chan truoc
+  rotate: false
+  xy: 2, 12
+  size: 63, 116
+  orig: 63, 116
+  offset: 0, 0
+  index: -1
+dau
+  rotate: false
+  xy: 2, 130
+  size: 195, 166
+  orig: 195, 166
+  offset: 0, 0
+  index: -1
+tay sau 1
+  rotate: false
+  xy: 67, 58
+  size: 75, 70
+  orig: 75, 70
+  offset: 0, 0
+  index: -1
+tay sau 2
+  rotate: false
+  xy: 123, 2
+  size: 49, 51
+  orig: 49, 51
+  offset: 0, 0
+  index: -1
+tay truoc 1
+  rotate: false
+  xy: 144, 55
+  size: 71, 73
+  orig: 71, 73
+  offset: 0, 0
+  index: -1
+tay truoc 2
+  rotate: false
+  xy: 67, 4
+  size: 54, 52
+  orig: 54, 52
+  offset: 0, 0
+  index: -1
+than
+  rotate: false
+  xy: 199, 159
+  size: 99, 137
+  orig: 99, 137
+  offset: 0, 0
+  index: -1

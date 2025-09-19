@@ -1,0 +1,48 @@
+
+zombie 3.png
+size: 572,180
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chan sau
+  rotate: false
+  xy: 498, 8
+  size: 69, 75
+  orig: 69, 75
+  offset: 0, 0
+  index: -1
+chan trc
+  rotate: false
+  xy: 426, 6
+  size: 70, 77
+  orig: 70, 77
+  offset: 0, 0
+  index: -1
+dau
+  rotate: false
+  xy: 2, 4
+  size: 202, 171
+  orig: 202, 171
+  offset: 0, 0
+  index: -1
+tay sau
+  rotate: false
+  xy: 426, 85
+  size: 115, 90
+  orig: 115, 90
+  offset: 0, 0
+  index: -1
+tay truoc
+  rotate: false
+  xy: 359, 17
+  size: 65, 158
+  orig: 65, 158
+  offset: 0, 0
+  index: -1
+than
+  rotate: false
+  xy: 206, 2
+  size: 151, 173
+  orig: 151, 173
+  offset: 0, 0
+  index: -1

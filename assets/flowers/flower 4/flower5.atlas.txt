@@ -1,0 +1,62 @@
+
+flower5.png
+size: 196,204
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armR
+  rotate: false
+  xy: 59, 14
+  size: 59, 38
+  orig: 59, 38
+  offset: 0, 0
+  index: -1
+back
+  rotate: false
+  xy: 59, 54
+  size: 71, 59
+  orig: 71, 59
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 2, 9
+  size: 55, 191
+  orig: 55, 191
+  offset: 0, 0
+  index: -1
+bot1
+  rotate: false
+  xy: 132, 49
+  size: 59, 63
+  orig: 59, 63
+  offset: 0, 0
+  index: -1
+face1
+  rotate: false
+  xy: 146, 158
+  size: 43, 42
+  orig: 43, 42
+  offset: 0, 0
+  index: -1
+face2
+  rotate: false
+  xy: 146, 114
+  size: 43, 42
+  orig: 43, 42
+  offset: 0, 0
+  index: -1
+mu
+  rotate: false
+  xy: 59, 115
+  size: 85, 85
+  orig: 85, 85
+  offset: 0, 0
+  index: -1
+mu sau
+  rotate: false
+  xy: 120, 2
+  size: 24, 45
+  orig: 24, 45
+  offset: 0, 0
+  index: -1

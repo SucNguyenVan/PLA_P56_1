@@ -1,0 +1,76 @@
+
+zombie 4.png
+size: 360,572
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Layer 1
+  rotate: false
+  xy: 158, 47
+  size: 100, 120
+  orig: 100, 120
+  offset: 0, 0
+  index: -1
+Layer 2
+  rotate: false
+  xy: 260, 86
+  size: 78, 94
+  orig: 78, 94
+  offset: 0, 0
+  index: -1
+Layer 3
+  rotate: false
+  xy: 260, 2
+  size: 98, 82
+  orig: 98, 82
+  offset: 0, 0
+  index: -1
+Layer 4
+  rotate: false
+  xy: 2, 7
+  size: 154, 121
+  orig: 154, 121
+  offset: 0, 0
+  index: -1
+Layer 5
+  rotate: false
+  xy: 246, 182
+  size: 96, 128
+  orig: 96, 128
+  offset: 0, 0
+  index: -1
+Layer 6
+  rotate: false
+  xy: 239, 312
+  size: 111, 105
+  orig: 111, 105
+  offset: 0, 0
+  index: -1
+chan sau
+  rotate: false
+  xy: 143, 169
+  size: 101, 131
+  orig: 101, 131
+  offset: 0, 0
+  index: -1
+chan trc
+  rotate: false
+  xy: 239, 419
+  size: 101, 151
+  orig: 101, 151
+  offset: 0, 0
+  index: -1
+dau
+  rotate: false
+  xy: 2, 130
+  size: 139, 170
+  orig: 139, 170
+  offset: 0, 0
+  index: -1
+than
+  rotate: false
+  xy: 2, 302
+  size: 235, 268
+  orig: 235, 268
+  offset: 0, 0
+  index: -1
