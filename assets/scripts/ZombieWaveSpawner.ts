@@ -35,15 +35,15 @@ export class ZombieTypedSpawner extends Component {
   }
 
   start(){
-    this.spawnType(ZombieType.Zombie1)
-    const timer = setTimeout(()=>{
-      console.log("spawn 2")
-      this.spawnType(ZombieType.Zombie2)
-    }, 1000)
-    setTimeout(()=>{
-      console.log("spawn 3")
-      this.spawnType(ZombieType.Zombie1)
-    }, 1400)
+    // this.spawnType(ZombieType.Zombie1)
+    // const timer = setTimeout(()=>{
+    //   console.log("spawn 2")
+    //   this.spawnType(ZombieType.Zombie2)
+    // }, 1000)
+    // setTimeout(()=>{
+    //   console.log("spawn 3")
+    //   this.spawnType(ZombieType.Zombie1)
+    // }, 1400)
   }
   // ---------- API bạn sẽ gọi ----------
   /** Spawn theo số: 1 | 2 | 3 */
