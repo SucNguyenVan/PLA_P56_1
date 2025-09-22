@@ -17,7 +17,7 @@ export class ZombieHealthBar extends Component {
   background: Node | null = null;
 
   @property({ tooltip: 'Ẩn thanh máu khi đầy 100%' })
-  hideWhenFull = true;
+  hideWhenFull = false;
 
   @property({ tooltip: 'Ẩn thanh máu khi zombie chết' })
   hideOnDead = true;
