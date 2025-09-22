@@ -7,10 +7,13 @@ const { ccclass, property } = _decorator;
 export class Projectile extends Component {
   @property({ tooltip: 'px/s' }) speed = 600;
   @property({ tooltip: 'sát thương' }) damage = 10;
+  @property({ tooltip: 'Bán kính chạm mục tiêu (px)' }) hitRadius = 6;
+  @property({ tooltip: 'Tự hủy sau (s)' }) maxLife = 5;
 
   target: ZombieTarget | null = null;
-  maxLife = 5;              // tự hủy sau 5s phòng kẹt
+
   private _life = 0;
+  private _tmpQ = new Vec3(); // vị trí mục tiêu mỗi frame
 
   setTarget(t: ZombieTarget) { this.target = t; }
 
@@ -21,19 +24,25 @@ export class Projectile extends Component {
     const t = this.target;
     if (!t || !t.node.isValid || t.isDead) { this.node.destroy(); return; }
 
+    // LẤY VỊ TRÍ "CỐ ĐỊNH" TRÊN ZOMBIE mỗi frame
+    const q = t.getHitWorldPos(this._tmpQ);
+
     const p = this.node.worldPosition;
-    const q = t.node.worldPosition;
-    const dir = new Vec3(q.x - p.x, q.y - p.y, q.z - p.z);
-    const dist = Math.hypot(dir.x, dir.y, dir.z);
+    const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z;
+    const dist = Math.hypot(dx, dy, dz);
     const step = this.speed * dt;
 
-    if (dist <= step + 4) {     // va chạm
+    if (dist <= step + this.hitRadius) {
       t.takeDamage(this.damage);
       this.node.destroy();
       return;
     }
 
-    dir.x /= dist; dir.y /= dist; dir.z /= dist;
-    this.node.setWorldPosition(p.x + dir.x * step, p.y + dir.y * step, p.z + dir.z * step);
+    const inv = 1 / dist;
+    this.node.setWorldPosition(
+      p.x + dx * inv * step,
+      p.y + dy * inv * step,
+      p.z + dz * inv * step
+    );
   }
 }
