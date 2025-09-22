@@ -9,7 +9,7 @@ type MergeEventPayload = {
   slot: Node;
   occupant: Node;     // flower đã ở sẵn slot
   newcomer: Node;     // flower vừa thả vào
-  key: string;        // khóa hợp nhất (gồm loại + cấp)
+  key: string;        // khoá merge (loại|L<level>)
   levelAfter: number; // cấp mới của occupant sau khi upgrade()
 };
 
@@ -25,11 +25,18 @@ export class Board extends Component {
   snapOffset: Vec3 = new Vec3(0, 0, 0);
 
   @property({
-    tooltip: 'Bán kính (world units) để dò người đang đứng đúng tâm slot (fallback lần đầu)',
+    tooltip:
+      'Bán kính (world units) để dò người đang đứng ngay tâm slot (fallback lần đầu)',
   })
   detectRadius = 32;
 
-  @property({ tooltip: 'Bật log debug' })
+  @property({
+    tooltip:
+      'Nếu thả vào slot ĐÃ CÓ người nhưng khác cấp/loại → trả hoa về slot ban đầu.',
+  })
+  snapBackOnMismatch = true;
+
+  @property({ tooltip: 'In log debug' })
   debugLog = false;
 
   // Occupancy (nguồn sự thật duy nhất)
@@ -56,24 +63,22 @@ export class Board extends Component {
     const target = this.findNearestSlot(worldPos);
     if (!target) return;
 
-    // 1) Occupant theo map
+    // occupant theo map; nếu map không rõ hoặc là chính mình → dò theo vị trí
     let occ = this._slotToFlower.get(target.node);
-    // 2) Fallback: nếu map trống/đang là chính mình -> dò người đứng ngay tâm slot
     if (!occ || occ === flower) {
       const occ2 = this._detectOccupantByProximity(target.node, flower);
       if (occ2) occ = occ2;
     }
 
     if (occ && occ !== flower) {
-      // CHỈ merge khi cùng loại + cùng cấp hiện tại
       const keyOcc = this._getMergeKey(occ);
       const keyNew = this._getMergeKey(flower);
 
       if (keyOcc === keyNew) {
-        // === UPGRADE TẠI ĐÂY ===
-        occ.upgrade(); // dùng đúng FlowerSpineMulti.upgrade()
+        // MERGE: nâng cấp occupant (dùng API của FlowerSpineMulti)
+        occ.upgrade();
 
-        // Emit event kèm cấp mới
+        // Emit event (để bạn làm hiệu ứng/âm thanh nếu muốn)
         const payload: MergeEventPayload = {
           slot: target.node,
           occupant: occ.node,
@@ -84,23 +89,26 @@ export class Board extends Component {
         if (this.debugLog) console.log('[merge emit]', payload);
         this.grid!.emit('flower-merge', payload);
 
-        // Gỡ & xóa newcomer
+        // Xoá newcomer & giữ occupant ở đúng tâm slot
         this._unclaimFlower(flower);
         if (flower.node.isValid) flower.node.destroy();
-
-        // Đặt lại occupant về đúng tâm (phòng khi xô lệch)
         this._placeFlowerAtSlot(occ, target.node);
         return;
       }
 
-      // Không cùng loại/cấp -> tìm slot TRỐNG gần nhất và đặt vào
-      const free = this._findNearestFreeSlot(worldPos);
-      if (free) this._placeFlowerAtSlot(flower, free.node);
-      else if (this.debugLog) console.log('[no free slot]', flower.node.name);
+      // KHÔNG CÙNG CẤP/LOẠI
+      if (this.snapBackOnMismatch) {
+        this._snapBackToOriginalSlot(flower);
+      } else {
+        // (tuỳ chọn) nếu bạn vẫn muốn chuyển vào ô trống gần nhất:
+        const free = this._findNearestFreeSlot(worldPos);
+        if (free) this._placeFlowerAtSlot(flower, free.node);
+        else if (this.debugLog) console.log('[no free slot]', flower.node.name);
+      }
       return;
     }
 
-    // Slot trống (hoặc coi là chính mình) -> đặt vào
+    // Slot trống (hoặc coi là chính mình) → đặt vào
     this._placeFlowerAtSlot(flower, target.node);
   }
 
@@ -141,6 +149,17 @@ export class Board extends Component {
     f.node.setWorldPosition(final);
 
     if (this.debugLog) console.log('[place]', f.node.name, '→', slotNode.name, 'pos=', final);
+  }
+
+  /** Trả về đúng slot cũ (vị trí trước khi kéo) */
+  private _snapBackToOriginalSlot(flower: FlowerSpineMulti) {
+    const home = this._flowerToSlot.get(flower);
+    if (!home) {
+      if (this.debugLog) console.log('[snapBack] no home slot for', flower.node.name);
+      return;
+    }
+    if (this.debugLog) console.log('[snapBack]', flower.node.name, '→', home.name);
+    this._placeFlowerAtSlot(flower, home);
   }
 
   private _unclaimFlower(flower: FlowerSpineMulti) {
@@ -192,18 +211,13 @@ export class Board extends Component {
   }
 
   private _getAllFlowers(): FlowerSpineMulti[] {
-    // Canvas là cha chung của Grid và Flowers (như hierarchy bạn gửi)
+    // Canvas là cha chung của Grid và Flowers (như hierarchy của bạn)
     const root = this.grid ? this.grid.parent : this.node;
     const list = (root ?? this.node).getComponentsInChildren(FlowerSpineMulti);
     return list.filter(c => c.node.activeInHierarchy);
   }
 
-  /**
-   * Khóa merge = "loại|L<level>".
-   * - Loại: lấy từ FlowerSpineMulti.mergeKey (nếu bạn thêm property này), hoặc fallback = ''
-   * - Level: lấy trực tiếp từ FlowerSpineMulti.level
-   * => Chỉ những bông CÙNG LOẠI + CÙNG LEVEL mới merge.
-   */
+  /** Key = "loại|L<level>" → chỉ cùng loại & cùng cấp mới merge */
   private _getMergeKey(f: FlowerSpineMulti): string {
     const anyF = f as any;
     const base = String(anyF.mergeKey ?? anyF.type ?? anyF.kind ?? '');

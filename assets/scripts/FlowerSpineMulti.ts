@@ -1,20 +1,21 @@
 // assets/scripts/FlowerSpineMulti.ts
-// Cocos Creator 3.x
-
 import { _decorator, Component, Node, Label, Vec3 } from 'cc';
-import { sp } from 'cc';  // <-- đúng: dùng namespace sp từ 'cc'
+import { sp } from 'cc';
 const { ccclass, property } = _decorator;
 
 @ccclass('FlowerSpineMulti')
 export class FlowerSpineMulti extends Component {
-  @property({ type: [Node], tooltip: 'Kéo 5 node Lv1..Lv5 (mỗi node có sp.Skeleton)' })
+  @property({ type: [Node], tooltip: '5 node Lv1..Lv5 (mỗi node có sp.Skeleton)' })
   levelNodes: Node[] = [];
 
-  @property({ type: [String], tooltip: 'Tên anim idle từng level (để trống = "idle")' })
+  @property({ type: [String], tooltip: 'Idle anim từng level (rỗng = "idle")' })
   idleAnimByLevel: string[] = [];
 
-  @property({ type: [String], tooltip: 'Tên anim bắn 1 lần (optional) từng level' })
-  shootAnimByLevel: string[] = [];
+  @property({ type: [String], tooltip: 'Attack-Left anim từng level (rỗng = "atkL")' })
+  attackLeftByLevel: string[] = [];
+
+  @property({ type: [String], tooltip: 'Attack-Right anim từng level (rỗng = "atkR")' })
+  attackRightByLevel: string[] = [];
 
   @property(Label) levelLabel: Label | null = null;
 
@@ -28,10 +29,8 @@ export class FlowerSpineMulti extends Component {
     this.setLevel(this.level);
   }
 
-  /** Bật đúng skeleton theo cấp & play idle */
   public setLevel(lv: number) {
     this.level = Math.min(this.maxLevel, Math.max(1, lv));
-
     for (let i = 0; i < this.levelNodes.length; i++) {
       const n = this.levelNodes[i];
       if (!n) continue;
@@ -39,22 +38,16 @@ export class FlowerSpineMulti extends Component {
       n.active = on;
       if (on) {
         const sk = n.getComponent(sp.Skeleton);
-        if (sk) {
-          const idle = this.idleAnimByLevel[i] || 'idle';
-          sk.setAnimation(0, idle, true);
-        }
+        if (sk) sk.setAnimation(0, this.idleAnimByLevel[i] || 'idle', true);
       }
     }
     if (this.levelLabel) this.levelLabel.string = `Level ${this.level}`;
   }
 
-  /** Nâng cấp khi merge */
-  public upgrade() {
-    if (this.level < this.maxLevel) this.setLevel(this.level + 1);
-  }
+  public upgrade() { if (this.level < this.maxLevel) this.setLevel(this.level + 1); }
 
-  /** Bắn 1 lần rồi về idle */
-  public playShootOnce() {
+  /** bắn 1 lần theo hướng trái/phải rồi quay lại idle */
+  public playAttackLR(left: boolean) {
     const idx = this.level - 1;
     const n = this.levelNodes[idx];
     if (!n) return;
@@ -62,17 +55,13 @@ export class FlowerSpineMulti extends Component {
     if (!sk) return;
 
     const idle = this.idleAnimByLevel[idx] || 'idle';
-    const shoot = this.shootAnimByLevel[idx];
-
-    if (shoot && shoot.length > 0) {
-      sk.setAnimation(0, shoot, false);
-      sk.addAnimation(0, idle, true, 0);
-    } else {
-      sk.setAnimation(0, idle, true);
-    }
+    const anim = left ? (this.attackLeftByLevel[idx] || 'atkL')
+                      : (this.attackRightByLevel[idx] || 'atkR');
+    sk.setAnimation(0, anim, false);
+    sk.addAnimation(0, idle, true, 0);
   }
 
-  /** Lật trái/phải bằng scaleX của node cha (không méo) */
+  /** flip hướng mà không méo */
   public setFacingLeft(left: boolean) {
     const sx = Math.abs(this._baseScale.x) * (left ? -1 : 1);
     this.node.setScale(sx, this._baseScale.y, this._baseScale.z);
