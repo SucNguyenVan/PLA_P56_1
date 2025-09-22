@@ -1,12 +1,7 @@
 // assets/scripts/FlowerShooter.ts
-// Cocos Creator 3.x
-import {
-  _decorator,
-  Component,
-  Node,
-  Vec3,
-  instantiate,
-} from 'cc';
+// Bắn từ muzzle, chọn ZOMBIE GẦN NHẤT, đạn đuổi tới hitPoint của zombie
+
+import { _decorator, Component, Node, Vec3, instantiate } from 'cc';
 import { FlowerSpineMulti } from './FlowerSpineMulti';
 import { ZombieTarget } from './ZombieTarget';
 import { Projectile } from './Projectile';
@@ -15,7 +10,7 @@ const { ccclass, property } = _decorator;
 
 @ccclass('FlowerShooter')
 export class FlowerShooter extends Component {
-  // --- Tham chiếu tới FlowerSpineMulti (để biết level & play anim) ---
+  // --- Flower để lấy level & phát anim ---
   @property(FlowerSpineMulti)
   flower: FlowerSpineMulti | null = null;
 
@@ -24,20 +19,20 @@ export class FlowerShooter extends Component {
   radius = 220;
 
   @property({ tooltip: 'Khoảng cách giữa 2 phát bắn (giây)' })
-  fireInterval = 1.0;
+  fireInterval = 1.5;
 
   @property({ tooltip: 'Tốc độ đạn (px/s)' })
-  projectileSpeed = 600;
+  projectileSpeed = 400;
 
-  // --- Đạn theo cấp ---
+  // --- Template đạn theo level ---
   @property({ type: [Node], tooltip: 'Template đạn cho Level 1..5 (node inactive)' })
   projectileTemplates: Node[] = [];
 
   @property({ type: [Number], tooltip: 'Sát thương theo Level 1..5' })
   damageByLevel: number[] = [10, 15, 22, 30, 40];
 
-  // --- Điểm xuất phát đạn & nơi gắn đạn đang bay ---
-  @property({ type: Node, tooltip: 'Điểm xuất phát đạn (child của Flower). Trống = vị trí Flower' })
+  // --- Điểm xuất phát & nơi chứa đạn ---
+  @property({ type: Node, tooltip: 'Điểm xuất phát đạn (child). Trống = vị trí Flower' })
   muzzle: Node | null = null;
 
   @property({ type: Node, tooltip: 'Node cha chứa các viên đạn đang bay (vd: Canvas/Projectiles)' })
@@ -48,8 +43,8 @@ export class FlowerShooter extends Component {
   debugLog = false;
 
   // --- runtime ---
-  private _cd = 0;                    // cooldown
-  private _tmp = new Vec3();          // dùng lại để tránh GC
+  private _cd = 0;
+  private _tmp = new Vec3();
 
   onLoad() {
     if (!this.flower) this.flower = this.getComponent(FlowerSpineMulti);
@@ -59,23 +54,23 @@ export class FlowerShooter extends Component {
     this._cd -= dt;
     if (this._cd > 0) return;
 
-    const target = this._pickTarget();
+    const target = this._pickNearestTarget();
     if (!target) return;
 
-    // reset CD
+    // reset cooldown
     this._cd = this.fireInterval;
 
-    // trái/phải dựa vào vị trí hitPoint của zombie
+    // trái/phải theo vị trí hitPoint
     const hitPos = target.getHitWorldPos(this._tmp);
     const left = hitPos.x < this.node.worldPosition.x;
     this.flower?.playAttackLR(left);
 
-    // spawn đạn
+    // tạo đạn
     this._spawnProjectile(target);
   }
 
-  // ====== chọn mục tiêu: zombie trong bán kính có spawnId nhỏ nhất ======
-  private _pickTarget(): ZombieTarget | null {
+  /** Chọn zombie GẦN NHẤT trong bán kính */
+  private _pickNearestTarget(): ZombieTarget | null {
     const all = ZombieTarget.getAll();
     if (all.length === 0) return null;
 
@@ -83,21 +78,24 @@ export class FlowerShooter extends Component {
     const r2 = this.radius * this.radius;
 
     let best: ZombieTarget | null = null;
-    let bestSpawn = Number.POSITIVE_INFINITY;
+    let bestD2 = Number.POSITIVE_INFINITY;
 
     for (const z of all) {
       if (!z.node.activeInHierarchy || z.isDead) continue;
+
       const hp = z.getHitWorldPos(this._tmp);
       const dx = hp.x - me.x, dy = hp.y - me.y, dz = hp.z - me.z;
-      const d2 = dx*dx + dy*dy + dz*dz;
-      if (d2 <= r2 && z.spawnId < bestSpawn) {
-        best = z; bestSpawn = z.spawnId;
+      const d2 = dx * dx + dy * dy + dz * dz;
+
+      if (d2 <= r2 && d2 < bestD2) {
+        bestD2 = d2;
+        best = z;
       }
     }
     return best;
   }
 
-  // ====== tạo & cấu hình viên đạn ======
+  /** Tạo & cấu hình viên đạn từ template của level hiện tại */
   private _spawnProjectile(target: ZombieTarget) {
     const level = Math.max(1, Math.min((this.flower?.level ?? 1), this.damageByLevel.length));
     const tpl = this._getTplForLevel(level);
@@ -113,14 +111,14 @@ export class FlowerShooter extends Component {
     const start = this.muzzle ? this.muzzle.worldPosition : this.node.worldPosition;
     projNode.setWorldPosition(start);
 
-    // gắn vào parent chứa đạn, giữ nguyên world transform để khỏi nhận flip/scale của Flower
+    // gắn vào parent chứa đạn, giữ nguyên world transform để không bị flip/scale của Flower
     const parent = this._getProjectileParent();
     projNode.setParent(parent, true);
 
     // cấu hình logic bay/đụng
     const proj = projNode.getComponent(Projectile) ?? projNode.addComponent(Projectile);
     proj.damage = this.damageByLevel[level - 1] ?? this.damageByLevel[0] ?? 10;
-    proj.speed  = this.projectileSpeed;
+    proj.speed = this.projectileSpeed;
     proj.setTarget(target);
 
     if (this.debugLog) {
@@ -135,7 +133,6 @@ export class FlowerShooter extends Component {
 
   private _getProjectileParent(): Node {
     if (this.projectileParent && this.projectileParent.isValid) return this.projectileParent;
-    // fallback: tìm Canvas/Projectiles nếu có
     const scene = this.node.scene;
     const canvas = scene?.getChildByName('Canvas');
     const projGroup = canvas?.getChildByName('Projectiles');
