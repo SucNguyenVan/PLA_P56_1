@@ -1,94 +1,128 @@
 // assets/scripts/ZombieTarget.ts
-import { _decorator, Component, Node, Vec3, Color, UITransform } from 'cc';
-import { DamagePopupManager } from './DamagePopupManager';
+import { _decorator, Component, Node, Vec3 } from "cc";
+import { sp } from "cc";
+import { HitFxSprite } from "./HitPointCircleFx";
 const { ccclass, property } = _decorator;
 
-@ccclass('ZombieTarget')
+@ccclass("ZombieTarget")
 export class ZombieTarget extends Component {
   static registry = new Set<ZombieTarget>();
   static nextSpawnId = 1;
 
-  @property({ tooltip: 'HP hiện tại' }) hp = 50;
-  @property({ tooltip: 'HP tối đa' }) maxHp = 50;
+  @property hp = 50;
+  @property maxHp = 50;
 
-  @property({ type: Node, tooltip: 'Điểm trúng đạn cố định (child). Trống = tâm' })
+  @property({
+    type: Node,
+    tooltip: "Điểm trúng đạn cố định (child). Trống = tâm",
+  })
   hitPoint: Node | null = null;
 
-  // === Anchor để hiện số sát thương từ mép TRÊN thanh HP ===
-  @property({ type: Node, tooltip: 'Kéo node HpBar vào đây. Nếu trống sẽ dùng hitPoint/tâm zombie.' })
-  damagePopupAnchor: Node | null = null;
+  // ----- FX trúng đạn (Spine) -----
+  @property({
+    type: sp.Skeleton,
+    tooltip: "Spine gắn ở HitPoint (để trống sẽ tự tìm trên hitPoint)",
+  })
+  hitFxSkel: sp.Skeleton | null = null;
 
-  @property({ tooltip: 'Đẩy popup lên thêm (px) so với mép trên HpBar' })
-  popupOffsetY = 6;
+  @property({
+    tooltip: 'Tên animation khi trúng đạn (ví dụ: "hit", "explode")',
+  })
+  hitFxAnim: string = "hit";
 
-  // Hiệu ứng số sát thương (tuỳ chọn)
-  @property({ tooltip: 'Hiện popup sát thương khi mất máu' })
-  showDamagePopup = true;
+  @property({
+    tooltip: "Anim idle sau khi nổ (trống = ẩn node FX sau khi phát xong)",
+  })
+  hitFxIdle: string = "";
 
-  @property({ tooltip: 'Màu chữ sát thương (ruột). Viền đen do template quyết định.' })
-  damagePopupColor: Color = new Color(255, 255, 255, 255);
+  @property({ tooltip: "Delay huỷ zombie sau khi chết (giây) để kịp xem FX" })
+  destroyDelayOnDeath = 0.2;
+  // ---------------------------------
 
   isDead = false;
   spawnId = 0;
+
+  private _tmp = new Vec3();
+
+  onLoad() {
+    // tìm sẵn skeleton trên HitPoint nếu chưa kéo vào
+    if (!this.hitFxSkel && this.hitPoint) {
+      this.hitFxSkel =
+        this.hitPoint.getComponentInChildren(sp.Skeleton) || null;
+    }
+    // if (!this.hitFxSprite && this.hitPoint) {
+    //   this.hitFxSprite =
+    //     this.hitPoint.getComponentInChildren(HitFxSprite) || null;
+    // }
+  }
 
   onEnable() {
     ZombieTarget.registry.add(this);
     if (this.spawnId === 0) this.spawnId = ZombieTarget.nextSpawnId++;
     this._emitHpChanged();
   }
-  onDisable() { ZombieTarget.registry.delete(this); }
 
-  /** Gây sát thương (âm = hồi máu) */
+  onDisable() {
+    ZombieTarget.registry.delete(this);
+  }
+
   takeDamage(dmg: number) {
     if (this.isDead) return;
 
-    if (dmg >= 0) {
-      this.hp = Math.max(0, this.hp - dmg);
-      if (this.showDamagePopup) {
-        const pos = this.getPopupWorldPos(ZombieTarget._tmp);
-        DamagePopupManager.spawn(pos, Math.floor(dmg), this.damagePopupColor);
-      }
-    } else {
-      // hồi máu
-      this.hp = Math.min(this.maxHp, this.hp - dmg);
-    }
+    // phát FX nổ ngay lúc dính đạn
+    this.playHitFx();
 
+    this.hp = Math.max(0, this.hp - Math.max(0, dmg));
     if (this.hp <= 0) {
-      this.hp = 0;
       this.isDead = true;
       this._emitHpChanged(true);
-      this.node.destroy();
+
+      // đợi 1 nhịp ngắn cho FX rồi mới destroy
+      this.scheduleOnce(() => {
+        if (this.node && this.node.isValid) this.node.destroy();
+      }, Math.max(0, this.destroyDelayOnDeath));
       return;
     }
     this._emitHpChanged();
   }
 
-  /** WorldPos cho đạn ngắm (hit point) */
+  /** Phát FX tại HitPoint (Spine) */
+  playHitFx() {
+    const sk =
+      this.hitFxSkel ||
+      (this.hitPoint ? this.hitPoint.getComponent(sp.Skeleton) : null);
+    if (!sk) return;
+
+    sk.node.active = true;
+    // đưa FX lên trên các child khác của zombie để khỏi bị che
+    try {
+      sk.node.setSiblingIndex(sk.node.parent!.children.length - 1);
+    } catch {}
+
+    sk.setAnimation(0, this.hitFxAnim || "hit", false);
+    if (this.hitFxIdle && this.hitFxIdle.length > 0) {
+      sk.addAnimation(0, this.hitFxIdle, true, 0);
+    } else {
+      // không có idle thì ẩn node sau khi phát xong
+      sk.setCompleteListener(() => {
+        sk.node.active = false;
+        sk.setCompleteListener(null);
+      });
+    }
+  }
+
+  /** Vị trí world của HitPoint (đạn dùng để đuổi theo) */
   getHitWorldPos(out: Vec3): Vec3 {
     const n = this.hitPoint ?? this.node;
     out.set(n.worldPosition);
     return out;
   }
 
-  /** WorldPos để popup sát thương bật ra: mép TRÊN của HpBar (nếu có), else HitPoint/tâm */
-  getPopupWorldPos(out: Vec3): Vec3 {
-    const n = this.damagePopupAnchor;
-    if (n) {
-      const ui = n.getComponent(UITransform);
-      if (ui) {
-        const r = ui.getBoundingBoxToWorld(); // Rect in world
-        out.set(r.x + r.width / 2, r.y + r.height + this.popupOffsetY, this.node.worldPosition.z);
-        return out;
-      }
-    }
-    // fallback
-    return this.getHitWorldPos(out);
-  }
-
   private _emitHpChanged(dead = false) {
-    this.node.emit('hp-changed', { hp: this.hp, maxHp: this.maxHp, dead });
+    this.node.emit("hp-changed", { hp: this.hp, maxHp: this.maxHp, dead });
   }
 
-  static getAll(): ZombieTarget[] { return Array.from(ZombieTarget.registry); }
-  private static _tmp = new Vec3();
+  static getAll(): ZombieTarget[] {
+    return Array.from(ZombieTarget.registry);
+  }
 }

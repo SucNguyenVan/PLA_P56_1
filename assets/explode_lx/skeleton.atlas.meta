@@ -2,9 +2,9 @@
   "ver": "1.0.0",
   "importer": "*",
   "imported": true,
-  "uuid": "c1ea02fd-a12e-4335-99bf-61876977ee84",
+  "uuid": "c2fd549f-6c6b-445a-aa73-21a3accf9395",
   "files": [
-    ".bytes",
+    ".atlas",
     ".json"
   ],
   "subMetas": {},
