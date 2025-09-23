@@ -83,7 +83,7 @@ export class BossFightAfterFill extends Component {
     // Kịch bản: Z1 → (1s) → Z1 → (1s) → Z3
     this._spawnZ1(0);
     this._spawnZ1(this.spacingSeconds);
-    this._spawnZ3(this.spacingSeconds * 2); // sẽ theo dõi riêng Z3
+    this._spawnZ3(this.spacingSeconds * 5.5); // sẽ theo dõi riêng Z3
   }
 
   private _spawnZ1(delay: number) {
