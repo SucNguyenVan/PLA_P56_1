@@ -24,7 +24,7 @@ export class SimpleDownloadOverlay extends Component {
   downloadBtn: Button | null = null;
 
   @property({ tooltip: 'Link tải (store/landing page)' })
-  downloadUrl: string = 'https://example.com';
+  downloadUrl: string = 'https://play.google.com/store/apps/details?id=com.csc.flower.zombie.plant';
 
   @property({ tooltip: 'Bấm Download xong thì ẩn overlay' })
   autoHideOnClick: boolean = true;
