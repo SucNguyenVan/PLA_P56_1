@@ -1,10 +1,10 @@
 // assets/scripts/ZombieTarget.ts
-import { _decorator, Component, Node, Vec3 } from "cc";
-import { sp } from "cc";
-import { HitFxSprite } from "./HitPointCircleFx";
+import { _decorator, Component, Node, Vec3 } from 'cc';
+import { sp } from 'cc';
+import { FrameExplosion } from './FrameExplosion';   // <-- ĐÚNG: FX frame-by-frame
 const { ccclass, property } = _decorator;
 
-@ccclass("ZombieTarget")
+@ccclass('ZombieTarget')
 export class ZombieTarget extends Component {
   static registry = new Set<ZombieTarget>();
   static nextSpawnId = 1;
@@ -12,48 +12,44 @@ export class ZombieTarget extends Component {
   @property hp = 50;
   @property maxHp = 50;
 
-  @property({
-    type: Node,
-    tooltip: "Điểm trúng đạn cố định (child). Trống = tâm",
-  })
+  @property({ type: Node, tooltip: 'Điểm trúng đạn (child). Trống = chính node zombie' })
   hitPoint: Node | null = null;
 
-  // ----- FX trúng đạn (Spine) -----
-  @property({
-    type: sp.Skeleton,
-    tooltip: "Spine gắn ở HitPoint (để trống sẽ tự tìm trên hitPoint)",
-  })
+  // ======= FX frame-by-frame (ưu tiên nếu có) =======
+  @property({ type: FrameExplosion, tooltip: 'FX frame-by-frame đặt dưới HitPoint' })
+  hitFxFrames: FrameExplosion | null = null;
+
+  @property({ tooltip: 'Ưu tiên dùng frame-by-frame nếu có' })
+  preferFrameFxFirst = true;
+
+  // ======= FX Spine (fallback nếu không có frames) =======
+  @property({ type: sp.Skeleton, tooltip: 'Spine ở HitPoint (sẽ tự tìm nếu để trống)' })
   hitFxSkel: sp.Skeleton | null = null;
 
-  @property({
-    tooltip: 'Tên animation khi trúng đạn (ví dụ: "hit", "explode")',
-  })
-  hitFxAnim: string = "hit";
+  @property({ tooltip: 'Tên anim khi trúng (vd: "hit" hoặc "explode")' })
+  hitFxAnim: string = 'hit';
 
-  @property({
-    tooltip: "Anim idle sau khi nổ (trống = ẩn node FX sau khi phát xong)",
-  })
-  hitFxIdle: string = "";
+  @property({ tooltip: 'Anim idle sau khi nổ (trống = ẩn node FX sau khi phát xong)' })
+  hitFxIdle: string = '';
 
-  @property({ tooltip: "Delay huỷ zombie sau khi chết (giây) để kịp xem FX" })
+  @property({ tooltip: 'Delay huỷ zombie sau khi chết (giây) để kịp xem FX' })
   destroyDelayOnDeath = 0.2;
-  // ---------------------------------
 
+  // ======= runtime =======
   isDead = false;
   spawnId = 0;
-
   private _tmp = new Vec3();
 
   onLoad() {
-    // tìm sẵn skeleton trên HitPoint nếu chưa kéo vào
-    if (!this.hitFxSkel && this.hitPoint) {
-      this.hitFxSkel =
-        this.hitPoint.getComponentInChildren(sp.Skeleton) || null;
+    // Tìm sẵn FX trong con của hitPoint nếu chưa kéo vào
+    if (this.hitPoint) {
+      if (!this.hitFxFrames) {
+        this.hitFxFrames = this.hitPoint.getComponentInChildren(FrameExplosion) || null;
+      }
+      if (!this.hitFxSkel) {
+        this.hitFxSkel = this.hitPoint.getComponentInChildren(sp.Skeleton) || null;
+      }
     }
-    // if (!this.hitFxSprite && this.hitPoint) {
-    //   this.hitFxSprite =
-    //     this.hitPoint.getComponentInChildren(HitFxSprite) || null;
-    // }
   }
 
   onEnable() {
@@ -61,7 +57,6 @@ export class ZombieTarget extends Component {
     if (this.spawnId === 0) this.spawnId = ZombieTarget.nextSpawnId++;
     this._emitHpChanged();
   }
-
   onDisable() {
     ZombieTarget.registry.delete(this);
   }
@@ -69,7 +64,7 @@ export class ZombieTarget extends Component {
   takeDamage(dmg: number) {
     if (this.isDead) return;
 
-    // phát FX nổ ngay lúc dính đạn
+    // PHÁT HIỆU ỨNG NỔ NGAY LÚC DÍNH ĐẠN
     this.playHitFx();
 
     this.hp = Math.max(0, this.hp - Math.max(0, dmg));
@@ -77,7 +72,7 @@ export class ZombieTarget extends Component {
       this.isDead = true;
       this._emitHpChanged(true);
 
-      // đợi 1 nhịp ngắn cho FX rồi mới destroy
+      // Đợi 1 nhịp ngắn cho người chơi kịp thấy FX rồi mới destroy
       this.scheduleOnce(() => {
         if (this.node && this.node.isValid) this.node.destroy();
       }, Math.max(0, this.destroyDelayOnDeath));
@@ -86,29 +81,41 @@ export class ZombieTarget extends Component {
     this._emitHpChanged();
   }
 
-  /** Phát FX tại HitPoint (Spine) */
+  /** Phát FX tại HitPoint: ưu tiên FrameExplosion, không có thì dùng Spine */
   playHitFx() {
-    const sk =
-      this.hitFxSkel ||
-      (this.hitPoint ? this.hitPoint.getComponent(sp.Skeleton) : null);
-    if (!sk) return;
+    const useFramesFirst = this.preferFrameFxFirst;
+    const hadFrames = this._tryPlayFrames();
+    if (useFramesFirst && hadFrames) return;
+    if (!useFramesFirst && this._tryPlaySpine()) return;
+    // Nếu ưu tiên frames mà không có, thử spine:
+    if (useFramesFirst) this._tryPlaySpine();
+  }
+
+  private _tryPlayFrames(): boolean {
+    const fx = this.hitFxFrames || (this.hitPoint ? this.hitPoint.getComponentInChildren(FrameExplosion) : null);
+    if (!fx) return false;
+    try { fx.node.setSiblingIndex(fx.node.parent!.children.length - 1); } catch {}
+    fx.play();
+    return true;
+  }
+
+  private _tryPlaySpine(): boolean {
+    const sk = this.hitFxSkel || (this.hitPoint ? this.hitPoint.getComponentInChildren(sp.Skeleton) : null);
+    if (!sk) return false;
 
     sk.node.active = true;
-    // đưa FX lên trên các child khác của zombie để khỏi bị che
-    try {
-      sk.node.setSiblingIndex(sk.node.parent!.children.length - 1);
-    } catch {}
+    try { sk.node.setSiblingIndex(sk.node.parent!.children.length - 1); } catch {}
 
-    sk.setAnimation(0, this.hitFxAnim || "hit", false);
+    sk.setAnimation(0, this.hitFxAnim || 'hit', false);
     if (this.hitFxIdle && this.hitFxIdle.length > 0) {
       sk.addAnimation(0, this.hitFxIdle, true, 0);
     } else {
-      // không có idle thì ẩn node sau khi phát xong
       sk.setCompleteListener(() => {
         sk.node.active = false;
         sk.setCompleteListener(null);
       });
     }
+    return true;
   }
 
   /** Vị trí world của HitPoint (đạn dùng để đuổi theo) */
@@ -119,7 +126,7 @@ export class ZombieTarget extends Component {
   }
 
   private _emitHpChanged(dead = false) {
-    this.node.emit("hp-changed", { hp: this.hp, maxHp: this.maxHp, dead });
+    this.node.emit('hp-changed', { hp: this.hp, maxHp: this.maxHp, dead });
   }
 
   static getAll(): ZombieTarget[] {

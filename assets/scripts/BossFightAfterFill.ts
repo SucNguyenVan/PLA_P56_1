@@ -1,6 +1,6 @@
 // assets/scripts/BossFightAfterFill.ts
 import { _decorator, Component, Node, Button } from 'cc';
-import { ZombieTypedSpawner, ZombieType } from './ZombieWaveSpawner'; // đổi path nếu khác
+import { ZombieTypedSpawner, ZombieType } from './ZombieWaveSpawner'; // đổi path nếu file bạn tên khác
 import { HandTapButtonHint } from './HandTapButtonHint';
 import { ZombieTarget } from './ZombieTarget';
 
@@ -11,19 +11,19 @@ export class BossFightAfterFill extends Component {
   @property({ type: Node, tooltip: 'Node phát "batch-placed" từ SimpleFlowerBatchPlacer' })
   placerEventNode: Node | null = null;
 
-  @property({ type: Node, tooltip: 'Nút Fight with boss (để INACTIVE sẵn)' })
+  @property({ type: Node, tooltip: 'Nút Fight with boss (đặt INACTIVE sẵn)' })
   bossButton: Node | null = null;
 
   @property({ type: ZombieTypedSpawner, tooltip: 'Spawner đang dùng' })
   spawner: ZombieTypedSpawner | null = null;
 
-  @property({ type: HandTapButtonHint, tooltip: 'Bàn tay chỉ vào nút (tuỳ chọn)' })
+  @property({ type: HandTapButtonHint, tooltip: 'Bàn tay chỉ vào nút (tùy chọn)' })
   handOnBoss: HandTapButtonHint | null = null;
 
-  @property({ type: Node, tooltip: 'Nút Download (để INACTIVE sẵn), sẽ bật sau khi giết xong 3 zombie' })
+  @property({ type: Node, tooltip: 'Nút Download (đặt INACTIVE sẵn)' })
   downloadButton: Node | null = null;
 
-  @property({ tooltip: 'Đợi sau khi fill xong rồi mới hiện nút (giây)' })
+  @property({ tooltip: 'Trễ sau khi fill xong mới hiện nút (giây)' })
   showDelay = 2.5;
 
   @property({ tooltip: 'Khoảng cách giữa các lần spawn (giây)' })
@@ -31,12 +31,15 @@ export class BossFightAfterFill extends Component {
 
   private _btnHooked = false;
   private _armedOnce = false;
-  private _pendingKills = 0;
+  private _z3Node: Node | null = null;
+  private _downloadShown = false;
 
   onEnable() {
     if (this.bossButton) this.bossButton.active = false;
     if (this.downloadButton) this.downloadButton.active = false;
     this._armedOnce = false;
+    this._z3Node = null;
+    this._downloadShown = false;
     this.placerEventNode?.on('batch-placed', this._onBatchPlaced, this);
   }
 
@@ -48,11 +51,12 @@ export class BossFightAfterFill extends Component {
       else     this.bossButton.off(Node.EventType.TOUCH_END, this._onBossClick, this);
       this._btnHooked = false;
     }
+    this._z3Node?.off('hp-changed', this._onZ3HpChanged, this);
   }
 
-  /** Gọi khi placer emit 'batch-placed' */
+  /** Khi placer emit 'batch-placed' → đợi showDelay rồi hiện nút + tay */
   private _onBatchPlaced() {
-    if (this._armedOnce) return;      // chỉ hiện một lần sau fill
+    if (this._armedOnce) return;
     this._armedOnce = true;
 
     this.scheduleOnce(() => {
@@ -76,41 +80,34 @@ export class BossFightAfterFill extends Component {
 
     if (!this.spawner) return;
 
-    // reset đếm kill cho đợt boss này
-    this._pendingKills = 0;
-
     // Kịch bản: Z1 → (1s) → Z1 → (1s) → Z3
-    this._spawnAndWatch(ZombieType.Zombie1, 0);
-    this._spawnAndWatch(ZombieType.Zombie1, this.spacingSeconds);
-    this._spawnAndWatch(ZombieType.Zombie3, this.spacingSeconds * 5.5);
+    this._spawnZ1(0);
+    this._spawnZ1(this.spacingSeconds);
+    this._spawnZ3(this.spacingSeconds * 2); // sẽ theo dõi riêng Z3
   }
 
-  private _spawnAndWatch(kind: ZombieType, delay: number) {
+  private _spawnZ1(delay: number) {
     this.scheduleOnce(() => {
-      const z = this.spawner!.spawnType(kind); // NÊN trả về Node zombie
-      if (z) this._watchZombieDeath(z);
+      this.spawner!.spawnType(ZombieType.Zombie1); // không cần theo dõi
     }, delay);
   }
 
-  private _watchZombieDeath(zNode: Node) {
-    const zt = zNode.getComponent(ZombieTarget);
-    if (!zt) return;
+  private _spawnZ3(delay: number) {
+    this.scheduleOnce(() => {
+      const z3 = this.spawner!.spawnType(ZombieType.Zombie3) as unknown as Node | null;
+      if (!z3) return;
 
-    this._pendingKills++;
+      // Theo dõi chỉ riêng Z3: khi Z3 chết → hiện Download
+      this._z3Node = z3;
+      z3.on('hp-changed', this._onZ3HpChanged, this);
+    }, delay);
+  }
 
-    const onHp = (e: any) => {
-      if (e?.dead) {
-        zNode.off('hp-changed', onHp, this);
-        this._pendingKills--;
-        if (this._pendingKills <= 0) {
-          // Cả 3 đã chết → hiện nút Download
-          if (this.downloadButton) this.downloadButton.active = true;
-          // (tuỳ chọn) emit cho hệ thống khác bắt
-          this.node.emit('boss-wave-cleared');
-        }
-      }
-    };
-    // Nghe trực tiếp ở node zombie (ZombieTarget.trigger hp-changed)
-    zNode.on('hp-changed', onHp, this);
+  private _onZ3HpChanged(e: any) {
+    if (!e?.dead || this._downloadShown) return;
+    this._downloadShown = true;
+    this._z3Node?.off('hp-changed', this._onZ3HpChanged, this);
+    if (this.downloadButton) this.downloadButton.active = true;
+    // (tuỳ chọn) emit sự kiện nếu cần: this.node.emit('boss-dead');
   }
 }
