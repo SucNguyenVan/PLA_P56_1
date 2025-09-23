@@ -74,10 +74,9 @@ export class FightAfterSecondMerge extends Component {
 
     if (!this.spawner) return;
     this.spawner.spawnType(ZombieType.Zombie1);
-    this.scheduleOnce(
-      () => this.spawner!.spawnType(ZombieType.Zombie1),
-      this.spacingSeconds
-    );
+    setTimeout(()=>{
+      this.spawner.spawnType(ZombieType.Zombie1)
+    }, 1000)
 
     // chỉ dùng 1 lần
     this.enabled = false;
