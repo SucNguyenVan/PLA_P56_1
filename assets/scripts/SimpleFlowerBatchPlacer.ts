@@ -26,7 +26,7 @@ export class SimpleFlowerBatchPlacer extends Component {
     this._filled = true;
     this._fillInternal();
     setTimeout(()=>{
-        this.node.emit('batch-placed'); // để FightAfterFill nghe
+        this.node.emit('batch-placed', {count: 4}); // để FightAfterFill nghe
     }, 0)
   }
 
