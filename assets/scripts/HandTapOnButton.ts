@@ -1,49 +1,64 @@
-// assets/scripts/HandTapDownOnly.ts
+// assets/scripts/HandTapPressLoop.ts
 import { _decorator, Component, Node, Vec3, tween, Tween } from 'cc';
 const { ccclass, property } = _decorator;
 
-/** Hiệu ứng tay trượt xuống rồi reset về vị trí ban đầu (không scale, không set parent/position ngoài). */
-@ccclass('HandTapDownOnly')
-export class HandTapDownOnly extends Component {
-  @property({ tooltip: 'Khoảng dịch xuống (px, local Y-)' })
-  distance = 12;
+/** Hiệu ứng tay "tap" nút: xuống rồi lên, nghỉ một nhịp, lặp. */
+@ccclass('HandTapPressLoop')
+export class HandTapPressLoop extends Component {
+  @property({ tooltip: 'Khoảng dịch khi nhấn (px, hướng Y-)' })
+  distance = 10;
 
-  @property({ tooltip: 'Thời gian trượt xuống (s)' })
-  duration = 0.12;
+  @property({ tooltip: 'Thời gian đi xuống (s)' })
+  downDuration = 0.08;
 
-  @property({ tooltip: 'Dừng giữa các lần (s)' })
+  @property({ tooltip: 'Thời gian nhả lên (s)' })
+  upDuration = 0.10;
+
+  @property({ tooltip: 'Dừng giữa hai lần tap (s)' })
   pause = 0.35;
 
-  @property({ tooltip: 'Tự chạy khi bật node' })
+  @property({ tooltip: 'Tự chạy khi node bật' })
   autoStart = true;
 
   private _origin = new Vec3();
   private _loop?: Tween<Node>;
 
   onEnable() {
-    this.node.getPosition(this._origin);      // nhớ vị trí gốc do bạn đặt
+    this.node.getPosition(this._origin); // nhớ vị trí tay do bạn đặt sẵn
     if (this.autoStart) this.play();
   }
 
   onDisable() { this.stop(); }
 
-  /** Bắt đầu hiệu ứng: trượt xuống -> pause -> reset về gốc -> lặp */
+  /** Bắt đầu lặp: xuống → lên → pause → lặp */
   public play() {
     this.stop();
 
-    const target = new Vec3(this._origin.x, this._origin.y - this.distance, this._origin.z);
+    const pressed = new Vec3(this._origin.x, this._origin.y - this.distance, this._origin.z);
 
     this._loop = tween(this.node)
-      .to(this.duration, { position: target }, { easing: 'quadOut' }) // chỉ đi xuống
-      .delay(this.pause)                                             // dừng
-      .call(() => this.node.setPosition(this._origin))              // reset về đúng chỗ cũ (không tween ngược)
-      .delay(0.02)                                                  // khoảng trống nhỏ cho cảm giác “nhảy”
+      .to(this.downDuration, { position: pressed }, { easing: 'quadOut' }) // nhấn xuống
+      .to(this.upDuration,   { position: this._origin }, { easing: 'quadIn' }) // nhả lên
+      .delay(this.pause) // nghỉ
       .union()
       .repeatForever()
       .start() as Tween<Node>;
   }
 
-  /** Dừng hiệu ứng & trả tay về vị trí gốc */
+  /** Tap một lần (không lặp) rồi dừng, trả tay về gốc. */
+  public tapOnce(onDone?: () => void) {
+    this.stop();
+
+    const pressed = new Vec3(this._origin.x, this._origin.y - this.distance, this._origin.z);
+
+    tween(this.node)
+      .to(this.downDuration, { position: pressed }, { easing: 'quadOut' })
+      .to(this.upDuration,   { position: this._origin }, { easing: 'quadIn' })
+      .call(() => onDone?.())
+      .start();
+  }
+
+  /** Dừng hiệu ứng & trả tay về vị trí gốc. */
   public stop() {
     this._loop?.stop();
     this._loop = undefined;

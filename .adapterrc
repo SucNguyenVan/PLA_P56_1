@@ -23,6 +23,6 @@
   },
   "exportChannels": ["IronSource", "Mintegral", "AppLovin", "Unity"],
   "tinify": true,
-  "tinifyApiKey": "tY6msyc0q3TKtTmx3jTmGrBWLsnpJsQc",
+  "tinifyApiKey": "smXgQ7kYJ9J1g2PZgRyShC2SHPk6PwQW",
   "enableSplash": false
 }
