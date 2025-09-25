@@ -2074,7 +2074,7 @@
     "angleOffset": 0,
     "moveDuration": 0.9,
     "pauseAtEnds": 0.2,
-    "reappearDelay": 5,
+    "reappearDelay": 2.5,
     "startOffset": {
       "__type__": "cc.Vec3",
       "x": 0,
@@ -12654,8 +12654,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "hp": 650,
-    "maxHp": 650,
+    "hp": 520,
+    "maxHp": 520,
     "hitPoint": {
       "__id__": 359
     },
@@ -14328,7 +14328,7 @@
     "_id": "d3evjr1ElCibGVEENURKzD"
   },
   {
-    "__type__": "8ec14aZ8bdE25CCVJw6xmAi",
+    "__type__": "01addiC54JH36Dez87ZT8Oa",
     "_name": "",
     "_objFlags": 0,
     "node": {
@@ -14342,9 +14342,12 @@
     "downloadBtn": {
       "__id__": 414
     },
-    "downloadUrl": "https://example.com",
-    "autoHideOnClick": true,
-    "_id": "d2560SxbtJcKPWC9oHMKnm"
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.csc.flower.zombie.plant",
+    "androidUrl": "https://play.google.com/store/apps/details?id=com.csc.flower.zombie.plant",
+    "iosUrl": "",
+    "mindworks": false,
+    "autoHideOnClick": false,
+    "_id": "55fo5Z/YBE5LDlSRtmyCds"
   },
   {
     "__type__": "cc.Node",
@@ -14482,7 +14485,7 @@
     "_prefab": null,
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 180.819,
+      "x": -158.693,
       "y": -97.9,
       "z": 0
     },

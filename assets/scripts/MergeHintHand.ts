@@ -34,7 +34,7 @@ export class MergeHintHand extends Component {
   @property({ tooltip: 'Thời gian di chuyển tay (s)' })  moveDuration = 0.9;
   @property({ tooltip: 'Dừng ở đầu/đích (s)' })         pauseAtEnds  = 0.2;
   @property({ tooltip: 'Sau bao lâu kể từ MERGE ĐẦU nếu chưa merge tiếp thì hiện tay (s)' })
-  reappearDelay = 5;
+  reappearDelay = 2.5;
 
   @property({ tooltip: 'Độ lệch từ nguồn (local)' }) startOffset: Vec3 = new Vec3(0, 30, 0);
   @property({ tooltip: 'Độ lệch tới đích (local)' })  endOffset:   Vec3 = new Vec3(0, 30, 0);
