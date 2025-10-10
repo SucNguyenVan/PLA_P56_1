@@ -63,7 +63,7 @@ export class BossFightAfterFill extends Component {
 
     // gọi trễ 1 frame để world transform ổn định
     this.scheduleOnce(() => {
-      this.handMergeHint!.showBetween(pair.a.node, pair.b.node);
+      this.handMergeHint!.showBetween(pair.b.node, pair.a.node);
     }, 0);
   }
 

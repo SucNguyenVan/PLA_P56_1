@@ -1,0 +1,55 @@
+
+zombie 10.png
+size: 328,404
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armL
+  rotate: false
+  xy: 94, 12
+  size: 114, 80
+  orig: 114, 80
+  offset: 0, 0
+  index: -1
+armR
+  rotate: false
+  xy: 2, 113
+  size: 135, 93
+  orig: 135, 93
+  offset: 0, 0
+  index: -1
+body
+  rotate: false
+  xy: 215, 74
+  size: 108, 136
+  orig: 108, 136
+  offset: 0, 0
+  index: -1
+box
+  rotate: false
+  xy: 215, 212
+  size: 111, 187
+  orig: 111, 187
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 2, 208
+  size: 211, 191
+  orig: 211, 191
+  offset: 0, 0
+  index: -1
+legLup
+  rotate: false
+  xy: 2, 2
+  size: 90, 109
+  orig: 90, 109
+  offset: 0, 0
+  index: -1
+legRup
+  rotate: false
+  xy: 139, 94
+  size: 68, 112
+  orig: 68, 112
+  offset: 0, 0
+  index: -1
